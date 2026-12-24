@@ -1,0 +1,10 @@
+{
+  "note": "Typical guidance values for well-preserved silage; adjust with your nutritionist. Rule-based (not machine learning): no labelled silage-fermentation data was available.",
+  "ph_ideal": {"maize_silage": [3.6, 4.3], "grass_silage": [4.0, 4.8]},
+  "ph_poor_above": 5.0,
+  "dm_ideal": {"maize_silage": [28, 38], "grass_silage": [25, 40]},
+  "temp_rise_warn_c": 4.0,
+  "temp_rise_severe_c": 8.0,
+  "penalties": {"ph_slightly_high": 15, "ph_poor": 35, "too_wet": 15, "too_dry": 12, "heating": 15, "heating_severe": 30, "butyric": 30, "ammonia": 15, "yeast": 10, "slimy": 30, "mould": 40},
+  "grades": [[80, "good"], [60, "fair"], [40, "poor"], [0, "unsafe"]]
+}

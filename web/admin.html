@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FeedSense - Monitoring dashboard</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f4f7f5;color:#1d2a22}header{background:#1b6b3a;color:#fff;padding:.8rem 1rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem}
+main{padding:1rem;max-width:1100px;margin:0 auto}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.8rem}
+.card{background:#fff;border-radius:.8rem;padding:.9rem;box-shadow:0 1px 6px #0002}.v{font-size:1.9rem;font-weight:800}.l{color:#667;font-size:.85rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:.35rem;border-bottom:1px solid #e3e8e4;text-align:left}
+.critical{color:#b00020;font-weight:700}.warning{color:#a15c00;font-weight:700}.good{color:#1b6b3a}
+input,select,button{font:inherit;padding:.45rem .6rem;border-radius:.4rem;border:1px solid #9bb7a5}button{background:#1b6b3a;color:#fff;border:0;cursor:pointer}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;margin:.4rem 0}h2{margin:.2rem 0 .6rem;font-size:1.05rem}
+</style></head><body>
+<header><b>FeedSense - monitoring dashboard</b><span><input id="key" type="password" placeholder="access key"> <select id="days"><option>7</option><option selected>30</option><option>90</option></select> <button id="go">Load</button></span></header>
+<main>
+<p id="msg" class="l">Enter the access key and press Load. Data shown here comes from tests synced by farmers' phones. Demo models are trained on simulated data.</p>
+<div class="grid" id="cards"></div>
+<div class="grid" style="margin-top:.8rem">
+ <div class="card"><h2>Tests per day</h2><canvas id="c1" height="150"></canvas></div>
+ <div class="card"><h2>Overall result</h2><canvas id="c2" height="150"></canvas></div>
+ <div class="card"><h2>Flagged by village</h2><canvas id="c3" height="150"></canvas></div>
+</div>
+<div class="card" style="margin-top:.8rem"><h2>Recent tests</h2><table id="tests"><tr><td>-</td></tr></table></div>
+<div class="grid" style="margin-top:.8rem">
+ <div class="card"><h2>New batch / QR label</h2>
+  <div class="row"><input id="b-prod" placeholder="Product name"><input id="b-sup" placeholder="Supplier"></div>
+  <div class="row"><select id="b-feed"></select><input id="b-lot" placeholder="Lot no."><input id="b-mfg" placeholder="Made (YYYY-MM)"></div>
+  <button id="b-go">Create batch</button><div id="b-out" class="l"></div></div>
+ <div class="card"><h2>Recall a batch</h2><div class="row"><input id="r-id" placeholder="Batch id (e.g. B1A2B3C4)"><input id="r-why" placeholder="Reason"></div><button id="r-go">Recall</button><div id="r-out" class="l"></div></div>
+ <div class="card"><h2>Register storage sensor</h2><div class="row"><input id="d-id" placeholder="Device id"><input id="d-vil" placeholder="Village"></div><button id="d-go">Register</button><div id="d-out" class="l"></div></div>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);let charts={};const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("key").value=sessionStorage.getItem("fs_admin_key")||"";
+const H=()=>({"X-API-Key":$("key").value,"Content-Type":"application/json"});
+async function api(u,o={}){const r=await fetch(u,{headers:H(),...o});if(!r.ok)throw new Error(u+" -> "+r.status+" "+(await r.text()).slice(0,120));return r;}
+function chart(id,type,labels,data,label,color){if(charts[id])charts[id].destroy();if(!window.Chart)return;charts[id]=new Chart($(id),{type,data:{labels,datasets:[{label,data,backgroundColor:color,borderColor:color}]},options:{plugins:{legend:{display:false}}}})}
+async function load(){
+ try{sessionStorage.setItem("fs_admin_key",$("key").value);
+ const s=await (await api("/api/dashboard/summary?days="+$("days").value)).json();$("msg").textContent="";
+ const o=s.overall;$("cards").innerHTML=[["Tests",s.tests],["Critical",o.critical||0],["Warning",o.warning||0],["Adulteration flagged",Object.values(s.adulteration).reduce((a,b)=>a+b,0)],["Batches (recalled)",s.batches.total+" ("+s.batches.recalled+")"],["Storage sensors",s.devices]].map(([l,v])=>`<div class="card"><div class="v">${esc(v)}</div><div class="l">${l}</div></div>`).join("");
+ chart("c1","bar",s.daily.map(d=>d.date),s.daily.map(d=>d.tests),"tests","#1b6b3a");
+ chart("c2","doughnut",Object.keys(o),Object.values(o),"overall",["#b00020","#a15c00","#0b5cab","#1b6b3a"]);
+ const v=Object.entries(s.by_village);chart("c3","bar",v.map(x=>x[0]),v.map(x=>x[1].flagged||0),"flagged","#a15c00");
+ const t=await (await api("/api/tests?limit=25")).json();
+ $("tests").innerHTML="<tr><th>When</th><th>Village</th><th>Feed</th><th>Result</th><th>Adulteration</th><th>Protein %</th></tr>"+t.map(r=>`<tr><td>${new Date(r.created*1000).toLocaleString()}</td><td>${esc(r.village)}</td><td>${esc(r.feed_type)}</td><td class="${esc(r.overall)}">${esc(r.overall)}</td><td>${esc(r.adult_level)} ${r.adult_level!=="none"?esc(r.adult_type):""}</td><td>${r.cp==null?"-":r.cp.toFixed(1)}</td></tr>`).join("");
+ }catch(e){$("msg").textContent="Error: "+e.message}}
+$("go").onclick=load;
+fetch("/api/meta").then(r=>r.json()).then(m=>{$("b-feed").innerHTML=m.feed_types.map(f=>`<option>${f}</option>`).join("")});
+$("b-go").onclick=async()=>{try{const b=await (await api("/api/batches",{method:"POST",body:JSON.stringify({product:$("b-prod").value,feed_type:$("b-feed").value,supplier:$("b-sup").value,lot_no:$("b-lot").value,manufactured:$("b-mfg").value})})).json();
+ const img=await (await api(b.qr_png)).blob();$("b-out").innerHTML=`Batch <b>${esc(b.batch_id)}</b><br><img src="${URL.createObjectURL(img)}" width="140"><br><a href="${esc(b.verify_url)}" target="_blank">${esc(b.verify_url)}</a>`}catch(e){$("b-out").textContent=e.message}};
+$("r-go").onclick=async()=>{try{await api("/api/batches/"+encodeURIComponent($("r-id").value)+"/recall",{method:"POST",body:JSON.stringify({reason:$("r-why").value})});$("r-out").textContent="Recalled."}catch(e){$("r-out").textContent=e.message}};
+$("d-go").onclick=async()=>{try{const d=await (await api("/api/devices",{method:"POST",body:JSON.stringify({id:$("d-id").value,village:$("d-vil").value})})).json();$("d-out").innerHTML=`Token (shown once - put it in the sensor): <code>${esc(d.token)}</code>`}catch(e){$("d-out").textContent=e.message}};
+</script></body></html>

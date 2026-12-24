@@ -1,0 +1,7 @@
+{
+  "name": "feedsense-web-tests",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test tests_js/parity.test.mjs tests_js/ui.test.mjs" },
+  "devDependencies": { "fake-indexeddb": "^6.0.0", "jsdom": "^25.0.0" }
+}

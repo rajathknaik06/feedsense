@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b6b3a">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<title>FeedSense</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header>
+  <h1 id="title" data-i18n="ui.app_title">FeedSense</h1>
+  <div class="hdr-right">
+    <label class="sr" for="lang" data-i18n="ui.language">Language</label>
+    <select id="lang" aria-label="Language"></select>
+    <span id="net" class="badge"></span>
+  </div>
+</header>
+<div class="banner" data-i18n="ui.simulated_banner"></div>
+<nav class="tabs" role="tablist">
+  <button data-tab="test" class="active" data-i18n="ui.tab_test"></button>
+  <button data-tab="silage" data-i18n="ui.tab_silage"></button>
+  <button data-tab="storage" data-i18n="ui.tab_storage"></button>
+  <button data-tab="history" data-i18n="ui.tab_history"></button>
+  <button data-tab="settings" data-i18n="ui.settings"></button>
+</nav>
+<main>
+  <section id="tab-test" class="tab">
+    <label for="t-feed" data-i18n="ui.feed_type"></label>
+    <select id="t-feed"></select>
+
+    <label for="t-demo" data-i18n="ui.demo_samples"></label>
+    <select id="t-demo"><option value="">-</option></select>
+    <label for="t-file" data-i18n="ui.import_spectrum"></label>
+    <input id="t-file" type="file" accept=".csv,.txt,text/csv,text/plain">
+    <label class="chk"><input id="t-refl" type="checkbox"> <span data-i18n="ui.reflectance"></span></label>
+    <p class="hint" data-i18n="ui.connect_note"></p>
+    <canvas id="t-chart" width="600" height="90" aria-hidden="true" hidden></canvas>
+    <div id="t-loaded" class="ok" hidden></div>
+
+    <label for="t-sed" data-i18n="ui.sediment_label"></label>
+    <input id="t-sed" type="number" inputmode="decimal" min="0" max="100" step="0.1">
+    <p class="hint" data-i18n="ui.sediment_hint"></p>
+    <label for="t-urea" data-i18n="ui.urea_strip"></label>
+    <select id="t-urea"><option value="" data-i18n="ui.not_done"></option><option value="true" data-i18n="ui.positive"></option><option value="false" data-i18n="ui.negative"></option></select>
+    <label for="t-strip" data-i18n="ui.strip_result"></label>
+    <select id="t-strip"><option value="" data-i18n="ui.not_done"></option><option value="negative" data-i18n="ui.negative"></option><option value="positive" data-i18n="ui.positive"></option><option value="inconclusive" data-i18n="ui.inconclusive"></option><option value="invalid" data-i18n="ui.invalid"></option></select>
+    <label for="t-strip-photo" data-i18n="ui.strip_photo"></label>
+    <input id="t-strip-photo" type="file" accept="image/*" capture="environment">
+    <label for="t-photo" data-i18n="ui.photo"></label>
+    <input id="t-photo" type="file" accept="image/*" capture="environment">
+    <p class="hint" data-i18n="ui.photo_hint"></p>
+    <div id="t-vis" class="ok" hidden></div>
+    <button id="t-go" class="big" data-i18n="ui.analyze"></button>
+  </section>
+
+  <section id="tab-silage" class="tab" hidden>
+    <label for="s-type" data-i18n="ui.silage_type"></label>
+    <select id="s-type"><option value="maize_silage"></option><option value="grass_silage"></option></select>
+    <div class="row2"><div><label for="s-ph" data-i18n="ui.ph"></label><input id="s-ph" type="number" inputmode="decimal" min="2.5" max="9" step="0.1"></div>
+    <div><label for="s-dm" data-i18n="ui.dm"></label><input id="s-dm" type="number" inputmode="decimal" min="5" max="95" step="0.5"></div></div>
+    <label for="s-rise" data-i18n="ui.temp_rise"></label>
+    <input id="s-rise" type="number" inputmode="decimal" min="-10" max="40" step="0.5">
+    <label class="chk"><input id="s-butyric" type="checkbox"> <span data-i18n="ui.smell_butyric"></span></label>
+    <label class="chk"><input id="s-ammonia" type="checkbox"> <span data-i18n="ui.smell_ammonia"></span></label>
+    <label class="chk"><input id="s-yeast" type="checkbox"> <span data-i18n="ui.smell_alcohol"></span></label>
+    <label class="chk"><input id="s-slimy" type="checkbox"> <span data-i18n="ui.slimy"></span></label>
+    <label class="chk"><input id="s-mould" type="checkbox"> <span data-i18n="ui.mould_seen"></span></label>
+    <label for="s-photo" data-i18n="ui.photo"></label>
+    <input id="s-photo" type="file" accept="image/*" capture="environment">
+    <div id="s-vis" class="ok" hidden></div>
+    <button id="s-go" class="big" data-i18n="ui.check"></button>
+  </section>
+
+  <section id="tab-storage" class="tab" hidden>
+    <label for="g-feed" data-i18n="ui.feed_type"></label>
+    <select id="g-feed"></select>
+    <div class="row2"><div><label for="g-temp" data-i18n="ui.temp"></label><input id="g-temp" type="number" inputmode="decimal" min="-10" max="60" step="0.5"></div>
+    <div><label for="g-hum" data-i18n="ui.humidity"></label><input id="g-hum" type="number" inputmode="decimal" min="0" max="100" step="1"></div></div>
+    <div class="row2"><div><label for="g-moist" data-i18n="ui.feed_moisture"></label><input id="g-moist" type="number" inputmode="decimal" min="0" max="95" step="0.5"></div>
+    <div><label for="g-days" data-i18n="ui.storage_days"></label><input id="g-days" type="number" inputmode="numeric" min="0" max="3650" step="1"></div></div>
+    <label for="g-photo" data-i18n="ui.photo"></label>
+    <input id="g-photo" type="file" accept="image/*" capture="environment">
+    <div id="g-vis" class="ok" hidden></div>
+    <button id="g-go" class="big" data-i18n="ui.check"></button>
+  </section>
+
+  <section id="tab-history" class="tab" hidden>
+    <button id="h-sync" class="big secondary" data-i18n="ui.sync_now"></button>
+    <div id="h-msg" class="hint"></div>
+    <ul id="h-list" class="history"></ul>
+  </section>
+
+  <section id="tab-settings" class="tab" hidden>
+    <label for="c-farm" data-i18n="ui.farm"></label><input id="c-farm" maxlength="80">
+    <label for="c-village" data-i18n="ui.village"></label><input id="c-village" maxlength="80">
+    <label for="c-district" data-i18n="ui.district"></label><input id="c-district" maxlength="80">
+    <label for="c-key" data-i18n="ui.api_key"></label><input id="c-key" type="password" autocomplete="off">
+    <button id="c-save" class="big" data-i18n="ui.save_settings"></button>
+    <p class="hint"><span data-i18n="ui.model"></span>: <span id="c-model"></span></p>
+  </section>
+
+  <section id="result" hidden aria-live="polite"></section>
+</main>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: feedsense
+      POSTGRES_USER: feedsense
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U feedsense -d feedsense"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://feedsense:${POSTGRES_PASSWORD}@db:5432/feedsense
+      FEEDSENSE_API_KEY: ${FEEDSENSE_API_KEY:?set FEEDSENSE_API_KEY in .env}
+      FEEDSENSE_SECRET: ${FEEDSENSE_SECRET:?set FEEDSENSE_SECRET in .env}
+      FEEDSENSE_BASE_URL: ${FEEDSENSE_BASE_URL:-http://localhost:8000}
+    depends_on:
+      db: {condition: service_healthy}
+    ports: ["8000:8000"]
+    restart: unless-stopped
+volumes:
+  pgdata:

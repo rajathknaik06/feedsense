@@ -1,0 +1,18 @@
+{
+  "note": "ILLUSTRATIVE typical ranges for adult dairy cattle feeds (moisture as-fed %, other values % of dry matter). Confirm with your nutritionist / local standards (e.g. BIS) before relying on them; edit this file to localise.",
+  "feeds": {
+    "maize_silage":    {"moist_min": 62, "moist_max": 72, "cp_min": 7.0,  "ndf_max": 52, "ash_max": 6.5,  "me_min": 9.8},
+    "grass_silage":    {"moist_min": 65, "moist_max": 78, "cp_min": 9.0,  "ndf_max": 68, "ash_max": 12.0, "me_min": 8.5},
+    "green_fodder":    {"moist_min": 75, "moist_max": 85, "cp_min": 16.0, "ndf_max": 45, "ash_max": 13.0, "me_min": 9.5},
+    "paddy_straw":     {"moist_min": 5,  "moist_max": 14, "cp_min": 3.0,  "ndf_max": 78, "ash_max": 17.0, "me_min": 6.0},
+    "wheat_bran":      {"moist_min": 5,  "moist_max": 13, "cp_min": 13.5, "ndf_max": 48, "ash_max": 7.0,  "me_min": 10.5},
+    "cottonseed_cake": {"moist_min": 5,  "moist_max": 12, "cp_min": 24.0, "ndf_max": 45, "ash_max": 8.0,  "me_min": 10.5},
+    "mustard_cake":    {"moist_min": 5,  "moist_max": 11, "cp_min": 30.0, "ndf_max": 32, "ash_max": 10.0, "me_min": 11.0},
+    "cattle_feed":     {"moist_min": 5,  "moist_max": 12, "cp_min": 18.0, "ndf_max": 36, "ash_max": 11.0, "me_min": 10.8},
+    "maize_grain":     {"moist_min": 8,  "moist_max": 14, "cp_min": 8.0,  "ndf_max": 18, "ash_max": 2.5,  "me_min": 13.0}
+  },
+  "supplements": [
+    {"key": "groundnut_cake", "cp": 40.0}, {"key": "soybean_meal", "cp": 45.0}, {"key": "mustard_cake", "cp": 34.0}, {"key": "cottonseed_cake", "cp": 28.0}
+  ],
+  "sediment_limit_pct": 2.0
+}

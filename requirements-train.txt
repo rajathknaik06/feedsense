@@ -1,0 +1,5 @@
+-r requirements.txt
+# only needed to re-train / evaluate / train the photo model on real images
+scikit-learn>=1.4
+matplotlib>=3.8
+opencv-python-headless>=4.9

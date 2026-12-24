@@ -1,0 +1,57 @@
+name: CI
+on:
+  push: {branches: [main], tags: ["v*"]}
+  pull_request:
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    strategy: {matrix: {python: ["3.11", "3.12"]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "${{ matrix.python }}", cache: pip, cache-dependency-path: requirements-dev.txt}
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: python -m pytest
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "20", cache: npm}
+      - run: npm ci
+      - run: npm test
+  retrain:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip, cache-dependency-path: requirements-dev.txt}
+      - run: pip install -r requirements-dev.txt
+      - name: Re-train from scratch into a scratch folder (checks the training + export pipeline still works)
+        run: python -m feedsense.train --out /tmp/models --reports /tmp/reports
+      - run: test -s /tmp/models/feedsense_models.json && test -s /tmp/reports/evaluation.md
+  docker:
+    runs-on: ubuntu-latest
+    needs: [python, web]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and smoke-test the stack
+        env: {POSTGRES_PASSWORD: ci-pass, FEEDSENSE_API_KEY: ci-key, FEEDSENSE_SECRET: ci-secret}
+        run: |
+          docker compose up -d --build
+          scripts/smoke_test.sh http://localhost:8000 "$FEEDSENSE_API_KEY"
+      - if: failure()
+        run: docker compose logs --no-color | tail -150
+      - run: docker compose down -v
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [python, web, retrain, docker]
+    runs-on: ubuntu-latest
+    permissions: {contents: read, packages: write}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with: {registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}"}
+      - uses: docker/build-push-action@v6
+        with: {push: true, tags: "ghcr.io/${{ github.repository }}:${{ github.ref_name }},ghcr.io/${{ github.repository }}:latest"}

@@ -1,0 +1,8 @@
+.git
+node_modules
+tests
+tests_js
+reports
+docs
+*.db
+__pycache__
